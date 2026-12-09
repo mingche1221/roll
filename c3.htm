@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChD Roller</title>
+<style>
+body {
+    -webkit-user-select: none;
+    user-select: none;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+}
+.container {
+    position: relative;
+    text-align: center;
+}
+.d {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    box-sizing: border-box;
+    line-height: 36px;
+    border: 1px solid #0005 !important;
+    font-size: 28px;
+    font-style: normal;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    --shadow-color: rgba(0, 0, 0, 0.4);
+    --shadow-scale: 1;
+    text-shadow:
+        -1px -1px 0px var(--shadow-color),
+         0px -1px 0px var(--shadow-color),
+         1px -1px 0px var(--shadow-color),
+        -1px  0px 0px var(--shadow-color),
+         1px  0px 0px var(--shadow-color),
+        -1px  1px 0px var(--shadow-color),
+         0px  1px 0px var(--shadow-color),
+         1px  1px 0px var(--shadow-color);
+    color: white;
+    box-shadow: 2px 2px 6px -1px gray, inset 0 0 3px gray;
+}
+.d.selected::after {
+    content: "×";
+    position: absolute;
+    top: -15px;
+    right: -5px;
+    font-weight: 400;
+    --shadow-color: rgba(255, 255, 255, 0.4);
+    text-shadow:
+        -2px -2px 0px var(--shadow-color),
+         0px -2px 0px var(--shadow-color),
+         2px -2px 0px var(--shadow-color),
+        -2px  0px 0px var(--shadow-color),
+         2px  0px 0px var(--shadow-color),
+        -2px  2px 0px var(--shadow-color),
+         0px  2px 0px var(--shadow-color),
+         2px  2px 0px var(--shadow-color);
+    color: black;
+}
+.d.check {
+    transform: scale(1.5);
+}
+.yd {background-color: #fdc300}
+.bd {background-color: #3a2382}
+.wd {background-color: #ffffff}
+.gd {background-color: #19979c}
+.od {background-color: #b07e49}
+.pd {background-color: #ea4f97}
+.side-1::before {content: "1"}
+.side-2::before {content: "2"}
+.side-3::before {content: "3"}
+.side-4::before {content: "4"}
+.side-5::before {content: "5"}
+.side-6::before {content: "6"}
+
+.silver-plate {
+    display: inline-flex;
+    position: relative;
+    width: 175px;
+    height: 175px;
+    border-radius: 50%;
+    background-color: silver;
+    box-shadow: inset 3px 2px 3px gray, inset 0 0 2px gray, 2px 2px 3px gray;
+    box-sizing: border-box;
+    border: 5px solid silver;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    align-content: center;
+    vertical-align: top;
+    margin-right: 40px;
+    flex-flow: row wrap-reverse;
+}
+.silver-plate.light {
+    box-shadow: inset 3px 2px 3px gray, inset 0 0 2px gray, 2px 2px 3px gray, 0 0 10px yellow;
+}
+/* layout of dice on silver plate */
+    .silver-plate .d {margin: 8px 12px}
+    .silver-plate .d:nth-of-type(n+3) {margin: 8px 12px 16px}
+    .silver-plate .d:nth-of-type(3):last-of-type {margin: 0 12px 8px}
+    .silver-plate .d:nth-of-type(3):nth-last-of-type(3) {margin: 34px 28px 8px 0}
+    .silver-plate .d:nth-of-type(4):nth-last-of-type(2) {margin: 34px 0 8px 28px}
+    .silver-plate .d:nth-of-type(5):last-of-type {
+        position: absolute;
+        top: 10px;
+        left: calc(50% - 19px);
+        margin: 0;
+    }
+
+.roll-results {
+    padding: 15px 0;
+    height: 50px;
+}
+.roll-results .d {
+    margin: 6px 8px;
+}
+.controller button {
+    display: inline-block;
+    width: 42px;
+    height: 42px;
+    outline: none;
+    box-sizing: border-box;
+    border: none;
+    background-color: lightgrey;
+    border-radius: 50%;
+    text-align: center;
+    padding: 9px 0;
+}
+.controller button:active {
+    background-color: #999;
+}
+.controller button.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+svg {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+}
+.players::before {
+    content: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>');
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    vertical-align: text-top;
+}
+.players {
+    font-size: 16px;
+}
+.controller {
+    display: flex;
+    width: 324px;
+    height: 45px;
+    margin: 0 auto 15px;
+    justify-content: space-between;
+    align-items: center;
+}
+.chosed-dice {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    vertical-align: top;
+    width: 50px;
+    height: 175px;
+    vertical-align: top;
+    box-sizing: border-box;
+}
+.chosed-dice > div {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    box-sizing: border-box;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px black;
+}
+
+.roll-results button {
+    display: block;
+    margin: 6px auto;
+    width: 260px;
+    height: 38px;
+    font-size: 22px;
+    font-weight: 700;
+    font-style: italic;
+    border: none;
+    border-radius: 10px / 20px;
+    background-color: gray;
+    color: white;
+    outline: none;
+    font-variant: small-caps;
+}
+.roll-results button:active {
+    background-color: #666;
+}
+.info {
+    font-variant: small-caps;
+    font-size: larger;
+    font-weight: 700;
+}
+.info div {
+    display:inline-block;
+    margin: -8px 10px 0
+}
+.disabled .d {
+    pointer-events: none;
+}
+.hidden {
+    display: none !important;
+}
+.plus-one.enabled {
+    box-shadow: 0 0 10px yellow;
+    background-color: #999;
+}
+
+.roll-results:not(.disabled) .d {
+    animation: roll-down 0.2s ease-out;
+}
+@keyframes roll-down{
+    from{
+        top: -15px;
+    }
+    to{
+        top: 0;
+    }
+}
+button.with-dice {
+    width: auto;
+    border-radius: 10px / 20px;
+    padding-right: 12px;
+    white-space: nowrap;
+}
+.with-dice .d {
+    margin: -8px 8px 8px;
+    vertical-align: middle;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="controller">
+        <button class="players"></button>
+        <div class="info"><div class="round">round<br>1</div> <div class="player">player<br>1</div></div>
+        <button class="reroll disabled">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+        </button>
+        <button class="plus-one hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" /></svg>
+        </button>
+    </div>
+    <div class="silver-plate"></div>
+    <div class="chosed-dice">
+        <div class="chosed-1"></div>
+        <div class="chosed-2"></div>
+        <div class="chosed-3"></div>
+    </div>
+    <div class="roll-results"><button onclick="roll()">Roll</button></div>
+</div>
+
+
+<script>
+var init_dice = [['y'], ['b'], ['w'], ['g'], ['o'], ['p']];
+var rolled_dice = init_dice;
+var chosed_dice = [];
+var dropped_dice = [];
+var players = 2
+var turn = 1;
+var round = {2: 6, 3: 5, 4: 4};
+var history_stack = [];
+
+var reroll_btn = document.querySelector('.reroll');
+var plus_one_btn = document.querySelector('.plus-one');
+
+document.querySelector('.players').innerText = players;
+
+reroll_btn.addEventListener('click', roll);
+plus_one_btn.addEventListener('click', () => {
+    plus_one_btn.classList.toggle('enabled');
+    if (!plus_one_btn.classList.contains('enabled')) {
+        document.querySelectorAll('.d').forEach((d) => d.classList.remove('selected'));
+    }
+});
+
+// var test = {};
+// for (let i=0; i<10000; i++) {
+//     let dice = throwDice(6, rolled_dice.reduce((acc, cur) => acc.concat([cur[0]]), []), true);
+//     for (const die of dice) {
+//         if (typeof test[die[0]] == 'undefined') test[die[0]] = [];
+//         if (typeof test[die[0]][die[1]] == 'undefined') test[die[0]][die[1]] = 1;
+//         else test[die[0]][die[1]]++;
+//     }
+// }
+// console.log(test)
+
+// document.querySelector('.info').addEventListener('click', () => {
+//     if (history_stack.length > 1) {
+//         var history_present = history_stack.shift();
+//         while (true) {
+//             var history_previous = history_stack.shift();
+//             [rolled_dice, chosed_dice, dropped_dice] = [...JSON.parse(history_previous.dice)];
+//             if ((history_present.dice))
+//         }
+
+//         turn = history_previous.turn;
+//         refreshPage();
+//     }
+// });
+
+function roll() {
+    rolled_dice = throwDice(6, rolled_dice.reduce((acc, cur) => acc.concat([cur[0]]), []), true);
+    document.querySelector('.roll-results').classList.remove('disabled');
+    document.querySelector('.silver-plate').classList.add('disabled');
+    refreshPage();
+}
+
+function pick_die() {
+    if (die_guard || (rolled_dice.length > 1 && !event.target.classList.contains('check'))) return;
+    var idx = +event.target.dataset.idx;
+    var [color, point] = [...rolled_dice[idx]];
+    chosed_dice = chosed_dice.concat(rolled_dice.splice(idx, 1));
+    rolled_dice.forEach((die, idx) => {
+        if (chosed_dice.length == 3 || die[1] < point) dropped_dice.push(rolled_dice[idx]);
+    });
+    rolled_dice = rolled_dice.filter(elem => dropped_dice.indexOf(elem) === -1);
+
+    document.querySelector('.roll-results').classList.add('disabled');
+    document.querySelector('.silver-plate').classList.remove('disabled');
+    refreshPage()
+    // if (rolled_dice.length > 0) roll();
+}
+function return_die() {
+    if (!event.target.classList.contains('check')) return;
+    var idx = +event.target.dataset.idx;
+    var [color, point] = [...dropped_dice[idx]];
+    rolled_dice = rolled_dice.concat(dropped_dice.splice(idx, 1));
+    dropped_dice = dropped_dice.filter(elem => rolled_dice.indexOf(elem) === -1);
+
+    refreshPage()
+}
+
+function reset() {
+    if (die_guard) return;
+
+    turn++;
+    rolled_dice = init_dice;
+    chosed_dice = [];
+    dropped_dice = [];
+    plus_one_btn.classList.remove('enabled')
+    refreshPage();
+}
+
+function refreshPage() {
+    var history = {turn: turn, dice: JSON.stringify([rolled_dice, chosed_dice, dropped_dice])};
+    history_stack.unshift(history);
+
+    var is_turn_end = (chosed_dice.length + dropped_dice.length) === 6;
+
+    document.querySelector('.info .round').innerHTML = 'round<br>' + Math.ceil(turn / players);
+    document.querySelector('.info .player').innerHTML = 'player<br>' + (turn % players ? turn % players : players);
+    document.querySelector('.players').classList.toggle('disabled', history_stack.length);
+    reroll_btn.classList.toggle('disabled', rolled_dice.length === 0 || rolled_dice === init_dice);
+    reroll_btn.classList.toggle('hidden', is_turn_end);
+    plus_one_btn.classList.toggle('hidden', !is_turn_end);
+
+    var r = document.querySelector('.roll-results');
+    var s = document.querySelector('.silver-plate');
+    r.innerHTML = s.innerHTML = '';
+
+    if (rolled_dice.length > 0 && rolled_dice !== init_dice) {
+        rolled_dice.forEach((die, idx) => {
+            let div = document.createElement('div');
+            div.classList.add('d', die[0] + 'd', 'side-' + die[1]);
+            div.setAttribute('data-idx', idx);
+            div.addEventListener('click', pick_die);
+            r.appendChild(div);
+        });
+        if (r.classList.contains('disabled')) {
+            reroll_btn.classList.add('disabled');
+            document.querySelector('.roll-results').innerHTML = '<button class="with-dice" onclick="roll()">'+document.querySelector('.roll-results').innerHTML+'Roll</button>';
+        }
+    } else if (is_turn_end && round[players] !== turn / players) {
+        r.innerHTML = '<button onclick="reset()">Next Player</button>';
+    } else if (rolled_dice === init_dice) {
+        r.innerHTML = '<button onclick="roll()">Roll</button>';
+    }
+
+    s.classList.toggle('light', is_turn_end);
+
+    dropped_dice.forEach((die, idx) => {
+        let div = document.createElement('div');
+        div.classList.add('d', die[0] + 'd', 'side-' + die[1]);
+        div.setAttribute('data-idx', idx);
+        div.addEventListener('click', return_die);
+        s.appendChild(div);
+    });
+
+    var cs = document.querySelectorAll('.chosed-dice > div');
+    cs.forEach((c) => c.innerHTML = '');
+    chosed_dice.forEach((die, idx) => {
+        let div = document.createElement('div');
+        div.classList.add('d', die[0] + 'd', 'side-' + die[1]);
+        cs[idx].appendChild(div);
+    });
+
+}
+
+document.querySelector('.silver-plate').addEventListener('click', hightlightDice);
+document.querySelector('.chosed-dice').addEventListener('click', hightlightDice);
+function hightlightDice() {
+    if (plus_one_btn.classList.contains('enabled') && event.target.classList.contains('d') && document.querySelector('.silver-plate').classList.contains('light')) {
+        event.target.classList.toggle('selected');
+    }
+}
+document.querySelector('.roll-results').addEventListener('click', e => {
+    if (typeof die_guard == 'undefined' || !die_guard) {
+        die_guard = true;
+        setTimeout(() => die_guard = false, 250);
+    }
+    check(e.target);
+});
+document.querySelector('.silver-plate').addEventListener('click', e => {
+    if (chosed_dice.length < 3 && !plus_one_btn.classList.contains('enabled')) {
+        check(e.target);
+    }
+});
+function check(elem) {
+    document.querySelectorAll('.d').forEach((d) => d.classList.remove('check'));
+    if (elem.classList.contains('d')) elem.classList.add('check');
+}
+document.querySelector('.players').addEventListener('click', e => {
+    e.target.innerText = players = e.target.innerText == 4 ? 2 : (+e.target.innerText + 1);
+});
+
+function containerScale() {
+    var wscale = document.body.clientWidth * 0.9 / 324;
+    var hscale = document.body.clientHeight * 0.9 / 310;
+    document.querySelector('.container').style.transform = 'scale(' + Math.min(wscale, hscale, 2) + ')';
+}
+containerScale();
+window.addEventListener('resize', containerScale);
+
+
+function throwDice(sides = 6, qtyOrNames = 1, order = false) {
+    if (typeof dice == 'undefined') dice = {};
+    const is_custom_name_dice = Array.isArray(qtyOrNames);
+    var names = is_custom_name_dice ? qtyOrNames : [];
+    var qty = is_custom_name_dice ? names.length : qtyOrNames;
+
+    var results = [];
+    for (let i = 0; i < qty; i++) {
+        let side = Array.isArray(sides) ? (sides[i] ?? 6) : sides;
+        let die_name = (names[i] ?? 'die') + '_' + side;
+        let die = dice[die_name] ?? (dice[die_name] = Array(side).fill(1).map((v, i) => i + 1));
+        shuffle(die);
+        results[i] = [
+            names[i] ?? 'die',
+            die[0]
+        ];
+    }
+    if (order) results.sort((a, b) => a[1] == b[1] ? 0 : (a[1] - b[1]));
+    return results;
+}
+
+//Fisher-Yates Shuffle
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+</script>
+</body>
+</html>

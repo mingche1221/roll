@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoB Roller</title>
+<style>
+body {
+    -webkit-user-select: none;
+    user-select: none;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+}
+.container {
+    position: relative;
+    text-align: center;
+}
+.d {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 38px;
+    box-sizing: border-box;
+    border: 1px solid #0005 !important;
+    border-radius: 6px;
+    box-shadow: 2px 2px 6px -1px gray, inset 0 0 3px gray;
+    vertical-align: middle;
+    line-height: 36px;
+    text-align: center;
+    font-size: 28px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    color: 222;
+}
+.side-1::before {content: "1"}
+.side-2::before {content: "2"}
+.side-3::before {content: "3"}
+.side-4::before {content: "4"}
+.side-5::before {content: "5"}
+.side-6::before {content: "6"}
+
+.cd::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+}
+.cd.side-1::before {background-color: #E6914C}
+.cd.side-2::before {background-color: #DBE64C}
+.cd.side-3::before {background-color: #568F60}
+.cd.side-4::before {background-color: #407FBF}
+.cd.side-5::before {background-color: #76609F}
+.cd.side-6::before {background-color: #7C8185}
+
+.roll-results {
+    padding: 15px 0;
+    height: 50px;
+}
+
+.roll-results .d {
+    margin: 6px 8px;
+    animation: roll-down 0.2s ease-out;
+}
+
+.icon-ship {
+    display: inline-block;
+    width: 42px;
+    height: 42px;
+}
+
+.controller {
+    display: flex;
+    width: 324px;
+    height: 45px;
+    margin: 0 auto 15px;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-roll {
+    display: block;
+    margin: 6px auto;
+    width: 260px;
+    height: 38px;
+    font-size: 22px;
+    font-weight: 700;
+    font-style: italic;
+    border: none;
+    border-radius: 10px / 20px;
+    border: 2px solid gray;
+    background-color: white;
+    color: gray;
+    outline: none;
+    font-variant: small-caps;
+    box-sizing: border-box;
+}
+.btn-roll:active {
+    background-color: #ddd;
+}
+.info {
+    font-variant: small-caps;
+    font-size: larger;
+    font-weight: 700;
+    margin: 0 auto;
+}
+.info div {
+    display:inline-block;
+    margin: -8px 10px 0;
+    width: 70px;
+}
+
+.hidden {
+    display: none !important;
+}
+.invisible {
+    visibility: hidden !important;
+}
+
+@keyframes roll-down{
+    from{
+        top: -15px;
+    }
+    to{
+        top: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="controller">
+        <div class="info"><div class="round">round<br>1 / 3</div> <div class="time">time<br>0 / 10</div></div>
+    </div>
+    <svg class="icon-ship invisible" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" focusable="false" width="1em" height="1em" style="-ms-transform: rotate(360deg); -webkit-transform: rotate(360deg); transform: rotate(360deg);" preserveAspectRatio="xMidYMid meet" viewBox="0 0 512 512"><path d="M260.554 151.458c-3.69-1.218-6.925-1.166-10.575.108c-31.663 10.953-55.109 23.857-76.815 38.757v-40.87c-.03-3.067 1.828-4.154 3.987-5.231c43.086-17.478 90.69-23.268 152.962-2.642c10.56 3.592 10.472 3.854 10.472 14.863v34.494c-24.972-16.262-48.025-29.092-80.031-39.479zm26.899-85.21c7.733 2.983 8.325 3.978 8.325 12.076v31.72c.03 2.821-.271 3.911-3.688 3.232c-24.188-4.809-48.428-4.887-72.602.149c-3.027.63-3.247-.47-3.201-2.891V75.86c-.32-4.47 1.792-6.789 5.37-8.507c21.822-9.931 42.79-9.189 65.796-1.106zm70.71 167.177c2.091-2.284 2.187-3.424-.277-5.535c-28.978-24.823-61.024-44.236-97.506-55.984c-2.803-.903-5.34-1.05-8.137-.06c-36.205 12.808-69.204 31.164-98.292 56.39c-2.232 1.934-1.926 2.896-.075 4.865c19.738 20.896 34.134 49.094 40.555 75.425c-45.21-35.994-91.877-33.415-132.547 4.081c57.075 180.023 309.227 204.935 385.606 8.631c.983-2.802.538-4.28-1.916-5.864c-29.21-20.175-72.05-45.706-86.183-39.973c-15.942 4.003-41.867 38.667-44.458 36.694c8.17-27.147 22.609-55.92 43.23-78.67zm-92.475 6.55c-.747 41.245-6.683 82.468-9.578 104.326c-6.82-40.961-11.312-78.64-10.444-108.756c-.395-7.563 5.66-25.5 10.334-47.059c4.049 20.444 9.932 37.686 9.688 51.49zM127.711 477.547c-170.281-98.17-170.281-344.925 0-443.094S512 59.662 512 256S297.993 575.716 127.711 477.547zM484.072 256c0-174.92-190.66-284.838-342.365-197.378s-151.705 307.296 0 394.756S484.072 430.919 484.072 256z" fill="#407FBF"/><rect x="0" y="0" width="512" height="512" fill="rgba(0, 0, 0, 0)" /></svg>
+    <div class="roll-results"></div>
+    <button class="btn-roll" onclick="roll()">Roll</button>
+</div>
+
+
+<script>
+class Dice {
+    constructor(qty_o_names = 1, num_sides = 6) {
+        this.dice = [];
+        this.addDice(qty_o_names, num_sides);
+    }
+
+    addDice(qty_o_names = 1, num_sides = 6) {
+        const is_custom_name_dice = Array.isArray(qty_o_names);
+        var names = is_custom_name_dice ? qty_o_names : [];
+        var qty = is_custom_name_dice ? names.length : qty_o_names;
+        for (let i = 0; i < qty; i++) {
+            let num_side = Array.isArray(num_sides) ? (num_sides[i] ?? 6) : num_sides;
+            let sides = Array(num_side).fill(1).map((v, i) => i + 1);
+            this.shuffle(sides);
+            this.dice.push({name: (names[i] ?? 'die'), sides: sides});
+        }
+    }
+
+    rollDice(params = null) {
+        this.results = [];
+        this.dice.forEach((die, idx) => {
+            if ((params?.dice_id ?? [idx]).includes(idx)) {
+                this.shuffle(die.sides);
+            }
+            this.results.push({id: idx, name: die.name, pips: die.sides[0]});
+        });
+        if (params?.order ?? false) this.results.sort((a, b) => a.pips == b.pips ? 0 : (a.pips - b.pips));
+        this.result = this.results[0];
+    }
+
+    //Fisher-Yates Shuffle
+    shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+}
+
+var time = 0;
+var round = 1;
+var sandglass_die = new Dice();
+var other_dice = new Dice(['c', 'c', 'n', 'n']);
+
+function roll() {
+    sandglass_die.rollDice();
+    other_dice.rollDice();
+    refreshPage();
+}
+
+function refreshPage() {
+    if (time >= 10) {
+        time = 0;
+        round++;
+    }
+    time = Math.min(10, time + (sandglass_die.result.pips % 3 === 0 ? 2 : 1));
+
+    document.querySelector('.icon-ship').classList.toggle('invisible', sandglass_die.result.pips % 3 !== 0);
+    document.querySelector('.info .round').innerHTML = `round<br>${round} / 3`;
+    document.querySelector('.info .time').innerHTML = `time<br>${time} / 10`;
+    document.querySelector('.btn-roll').classList.toggle('invisible', round === 3 && time >= 10);
+
+    var r = document.querySelector('.roll-results');
+    r.innerHTML = '';
+    other_dice.results.forEach((die, idx) => {
+        let div = document.createElement('div');
+        div.classList.add('d', die.name + 'd', 'side-' + die.pips);
+        r.appendChild(div);
+    });
+}
+
+function containerScale() {
+    var wscale = document.body.clientWidth * 0.9 / 324;
+    var hscale = document.body.clientHeight * 0.9 / 310;
+    document.querySelector('.container').style.transform = 'scale(' + Math.min(wscale, hscale, 2) + ')';
+}
+containerScale();
+window.addEventListener('resize', containerScale);
+</script>
+</body>
+</html>
